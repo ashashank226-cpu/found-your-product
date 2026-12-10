@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lost &amp; Found Detective</title>
+<meta name="claude:search" content="Campus lost and found demo. Report a lost or found item, see AI-style match scores, answer an ownership question, and watch four agents work. Clean, light, modern look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap">
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#14213d;--mute:#5b6678;--line:#dfe5ee;--acc:#1b6ca8;--acc2:#e9f2fa;--ok:#2e8b57;--warn:#d98b0b;--bad:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--card:#172033;--ink:#eaf0fa;--mute:#9aa7bd;--line:#26324a;--acc:#6db3ea;--acc2:#1a2c44;--ok:#5fc48a;--warn:#f0b04a;--bad:#f08a5d}}
+:root[data-theme="dark"]{--bg:#0f1624;--card:#172033;--ink:#eaf0fa;--mute:#9aa7bd;--line:#26324a;--acc:#6db3ea;--acc2:#1a2c44;--ok:#5fc48a;--warn:#f0b04a;--bad:#f08a5d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Source Sans 3",system-ui,sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding:28px 0 8px}
+.brand{font:700 18px "Bricolage Grotesque",sans-serif;color:var(--acc)}
+h1{font-size:clamp(30px,5vw,48px);margin:18px 0 10px;max-width:16ch}
+.lead{color:var(--mute);max-width:56ch;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h2{font-size:21px;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.seg button{border:0;background:transparent;color:var(--mute);padding:9px 18px;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+button.go{margin-top:16px;background:var(--acc);color:#fff;border:0;border-radius:9px;padding:11px 20px;font:600 16px inherit;font-family:inherit;cursor:pointer}
+button.ghost{background:var(--acc2);color:var(--acc);border:0;border-radius:8px;padding:8px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+#preview{max-width:100%;max-height:120px;border-radius:8px;margin-top:8px;display:none}
+.agents{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto}
+.agents li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.agents li:last-child{border:0}
+.tag{flex:none;font-weight:600;font-size:13px;border-radius:999px;padding:2px 10px;height:fit-content;background:var(--acc2);color:var(--acc)}
+.tag.m{background:#fdf1dc;color:#8a5600}.tag.v{background:#e3f4ea;color:#1d6b40}.tag.n{background:#f6e6ff;color:#6b2c91}
+@media (prefers-color-scheme:dark){.tag.m{background:#3a2c10;color:#f0b04a}.tag.v{background:#143323;color:#5fc48a}.tag.n{background:#2a1a38;color:#d3a4f0}}
+section{margin:28px 0}
+.match{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.match:last-child{border:0}
+.score{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 18px "Bricolage Grotesque",sans-serif;color:var(--ink)}
+.meta{color:var(--mute);font-size:14px}
+.status{font-weight:600;font-size:14px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.quiz{background:var(--acc2);border-radius:12px;padding:14px;margin-top:10px;grid-column:1/-1}
+.empty{color:var(--mute);padding:12px 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.stat b{display:block;font:700 28px "Bricolage Grotesque",sans-serif;color:var(--acc)}.stat span{color:var(--mute);font-size:14px}.rep{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.rep:last-child{border:0}.pill{flex:none;font-weight:600;font-size:13px;border-radius:999px;padding:2px 10px;height:fit-content;background:var(--acc2);color:var(--acc)}.pill.f{background:#e3f4ea;color:#1d6b40}.pill.d{background:var(--line);color:var(--mute)}.how{margin-top:14px;color:var(--mute);font-size:14px}@media (prefers-color-scheme:dark){.pill.f{background:#143323;color:#5fc48a}}
+.nav{display:flex;align-items:center;gap:22px;padding-bottom:18px}.nav a{color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}.nav a:hover{color:var(--acc)}.brand{display:flex;align-items:center;gap:8px;margin-right:auto}header{position:relative;background:var(--acc2);margin:0 -20px;padding:20px 20px 34px;border-radius:0 0 26px 26px}h1{font-size:clamp(34px,5.5vw,56px);max-width:14ch;letter-spacing:-.02em}.art{position:absolute;right:28px;top:60px;width:260px}@media(max-width:820px){.art{display:none}}.card{border-radius:18px;box-shadow:0 1px 2px rgba(20,33,61,.05),0 10px 26px -14px rgba(20,33,61,.18)}button{transition:transform .12s,filter .12s}button.go:hover{transform:translateY(-1px);filter:brightness(1.08)}button.ghost:hover{filter:brightness(.95)}input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 0}.step{padding:14px 16px;border-left:3px solid var(--acc);background:var(--card);border-radius:0 12px 12px 0}.step b{display:block;font-family:"Bricolage Grotesque",sans-serif}.step span{color:var(--mute);font-size:14px}@media(max-width:820px){.steps{grid-template-columns:1fr 1fr}}.stats{margin-top:22px}.stat b{font-size:34px}.agents{border-left:2px solid var(--line);padding-left:14px}.agents li:first-child .tag{box-shadow:0 0 0 3px var(--acc2)}.match{border-radius:12px;transition:background .12s}.match:hover{background:var(--bg)}.empty{text-align:center;padding:28px 12px;border:2px dashed var(--line);border-radius:12px}.card h2{font-size:22px;letter-spacing:-.01em}
+input[type=file]{border:2px dashed var(--acc);background:var(--acc2);padding:22px 12px;cursor:pointer}.scanbox{position:relative;display:none;width:fit-content;margin-top:8px;overflow:hidden;border-radius:8px}.scanbox i{position:absolute;left:0;right:0;top:0;height:3px;background:var(--acc);box-shadow:0 0 12px var(--acc);animation:sw 1.1s ease-in-out 2 forwards}@keyframes sw{to{top:100%}}@media(prefers-reduced-motion:reduce){.scanbox i{animation:none;display:none}}#map{width:100%;height:auto;display:block}.legend{color:var(--mute);font-size:14px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <nav class="nav"><div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16.5 16.5L23 23" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Lost &amp; Found Detective</div><a href="#report">Report</a><a href="#matches">Matches</a><a href="#reports">Reports</a><button class="ghost" id="theme" type="button">Light or dark</button></nav>
+  <h1>Lost something on campus? Let the agents search.</h1>
+  <svg class="art" viewBox="0 0 250 200" aria-hidden="true"><rect x="10" y="30" width="140" height="100" rx="14" fill="var(--card)" stroke="var(--line)"/><rect x="28" y="52" width="64" height="9" rx="4" fill="var(--line)"/><rect x="28" y="72" width="96" height="9" rx="4" fill="var(--line)"/><rect x="28" y="92" width="44" height="9" rx="4" fill="var(--acc)" fill-opacity=".35"/><circle cx="165" cy="105" r="42" fill="var(--card)" fill-opacity=".55" stroke="var(--acc)" stroke-width="10"/><path d="M196 137l36 36" stroke="var(--acc)" stroke-width="12" stroke-linecap="round"/></svg>
+  <p class="lead">Report an item you lost or found. Four agents compare photos, descriptions, places and times, check ownership with a question, and tell both people when it's a match.</p>
+</header>
+<div class="steps"><div class="step"><b>1. Report</b><span>Describe what you lost or found.</span></div><div class="step"><b>2. Match</b><span>Agents compare photos, places and times.</span></div><div class="step"><b>3. Verify</b><span>Answer a private question to prove it is yours.</span></div><div class="step"><b>4. Recover</b><span>Both people get pickup details.</span></div></div>
+<div class="stats" aria-label="Live statistics"><div class="stat"><b id="sOpen">0</b><span>Open reports</span></div><div class="stat"><b id="sRec">0</b><span>Items recovered</span></div><div class="stat"><b id="sRate">0%</b><span>Reports resolved</span></div></div>
+
+<div class="grid">
+  <div class="card">
+    <h2 id="report">Report an item</h2>
+    <div class="seg" role="group" aria-label="Report type">
+      <button type="button" id="bLost" aria-pressed="true">I lost something</button>
+      <button type="button" id="bFound" aria-pressed="false">I found something</button>
+    </div>
+    <form id="f" onsubmit="return false">
+      <label for="title">Item name</label><input id="title" placeholder="e.g. Grey laptop sleeve" required>
+      <div class="row">
+        <div><label for="cat">Category</label>
+          <select id="cat"><option>Wallet</option><option>ID card</option><option>Electronics</option><option>Books</option><option>Accessories</option><option>Bag</option></select></div>
+        <div><label for="loc">Where</label>
+          <select id="loc"><option>Library</option><option>Cafeteria</option><option>Main gate</option><option>Sports ground</option><option>Lecture hall B</option></select></div>
+      </div>
+      <label for="desc">Describe it</label><textarea id="desc" placeholder="Colour, brand, marks, what was inside"></textarea>
+      <label for="when">When</label><input type="datetime-local" id="when">
+      <label for="img">Photo (optional)</label><input type="file" id="img" accept="image/*">
+      <div class="scanbox" id="scanbox"><img id="preview" alt="Selected item preview"><i></i></div>
+      <div id="secretWrap" style="display:none">
+        <label for="secret">Private detail only the owner would know</label>
+        <input id="secret" placeholder="e.g. a blue sticker on the back">
+      </div>
+      <button class="go" id="submit" type="button">Submit lost report</button> <button class="ghost" id="demo" type="button" style="margin-top:16px">Fill demo report</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>What the agents are doing</h2>
+    <ul class="agents" id="log"></ul>
+  </div>
+</div>
+
+<section>
+  <div class="card">
+    <h2>Possible matches</h2>
+    <div id="matches"><div class="empty">Submit a lost or found report and matches will appear here, ranked by confidence.</div></div>
+  </div>
+</section>
+<section><div class="card"><h2>Campus map</h2><svg id="map" viewBox="0 0 600 260" role="img" aria-label="Campus map showing open found and lost reports per place"></svg><p class="legend">Green number: found items waiting. Amber number: lost items still open.</p></div></section>
+<section><div class="card"><h2 id="reports">All reports</h2><div id="reps"></div>
+<p class="how">Production plan: React frontend, Express API, MongoDB storage. Photos are compared with image embeddings, an LLM writes the ownership questions, and a notification service alerts both people.</p></div></section>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var ST={mode:'lost',items:[],img:null};
+var now=Date.now(),H=3600000;
+ST.items=[
+ {id:1,type:'found',title:'Black leather wallet',cat:'Wallet',loc:'Library',desc:'Black leather wallet with a bus pass and two cards',t:now-5*H,q:'What is printed on the bus pass?',a:'route 21 blue'},
+ {id:2,type:'found',title:'Student ID card',cat:'ID card',loc:'Main gate',desc:'Student identity card in a green lanyard',t:now-20*H,q:'Which department is written on the card?',a:'mechanical engineering'},
+ {id:3,type:'found',title:'Grey laptop sleeve',cat:'Electronics',loc:'Cafeteria',desc:'Grey padded sleeve holding a 14 inch laptop',t:now-30*H,q:'What sticker is on the laptop lid?',a:'mountain sticker'}
+];
+var $=function(i){return document.getElementById(i)};
+var STOP='a an the and with of in on at is it my its to for from has have'.split(' ');
+function tok(s){return (s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>2&&STOP.indexOf(w)<0})}
+function log(kind,label,text){var li=document.createElement('li');li.innerHTML='<span class="tag '+kind+'">'+label+'</span><span></span>';li.lastChild.textContent=text;$('log').prepend(li)}
+function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast.h);toast.h=setTimeout(function(){t.className=''},3200)}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+function setMode(m){ST.mode=m;$('bLost').setAttribute('aria-pressed',m==='lost');$('bFound').setAttribute('aria-pressed',m==='found');
+ $('secretWrap').style.display=m==='found'?'block':'none';
+ $('submit').textContent=m==='found'?'Submit found report':'Submit lost report'}
+$('bLost').onclick=function(){setMode('lost')};$('bFound').onclick=function(){setMode('found')};
+$('when').value=new Date(now-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+$('img').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){ST.img=r.result;$('preview').src=r.result;$('preview').style.display='block';var sb=$('scanbox');sb.style.display='block';var bar=sb.querySelector('i');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=c.height=1;var x=c.getContext('2d');x.drawImage(im,0,0,1,1);var p=x.getImageData(0,0,1,1).data;log('','Image','Scanned the photo. Average colour rgb('+p[0]+', '+p[1]+', '+p[2]+').')};im.src=r.result};r.readAsDataURL(f)};
+
+function score(a,b){
+ var s=0,why=[];
+ if(a.cat===b.cat){s+=30;why.push('same category')}
+ var ta=tok(a.title+' '+a.desc),tb=tok(b.title+' '+b.desc);
+ var inter=ta.filter(function(w){return tb.indexOf(w)>=0});
+ var uni=ta.concat(tb).filter(function(w,i,arr){return arr.indexOf(w)===i}).length||1;
+ s+=Math.round(40*inter.length/uni*1.8>40?40:40*inter.length/uni*1.8);
+ if(inter.length)why.push('shared words: '+inter.slice(0,3).join(', '));
+ if(a.loc===b.loc){s+=20;why.push('same place')}
+ var dh=Math.abs(a.t-b.t)/H;
+ if(dh<=48){s+=Math.round(10*(1-dh/48));why.push('close in time')}
+ if(a.img&&b.img){s+=0}
+ return {s:Math.min(100,s),why:why}
+}
+
+$('submit').onclick=function(){
+ var title=$('title').value.trim();
+ if(!title){toast('Add an item name first');$('title').focus();return}
+ var it={id:Date.now(),type:ST.mode,title:title,cat:$('cat').value,loc:$('loc').value,desc:$('desc').value,
+  t:new Date($('when').value).getTime()||Date.now(),img:ST.img,a:$('secret').value,q:'Name one detail about the item that is not in the public description.'};
+ log('','Intake','Read your '+it.type+' report: "'+title+'" at '+it.loc+'. Pulled out category, keywords and time.');
+ ST.items.push(it);stats();list();
+ var pool=ST.items.filter(function(x){return x.type!==it.type&&x.id!==it.id});
+ log('m','Matcher','Compared with '+pool.length+' '+(it.type==='lost'?'found':'lost')+' reports.');
+ var res=pool.map(function(x){var r=score(it,x);return {item:x,s:r.s,why:r.why}}).filter(function(r){return r.s>=35}).sort(function(a,b){return b.s-a.s});
+ render(it,res);
+ if(res.length){log('n','Notifier','Told the finder and owner about '+res.length+' possible match'+(res.length>1?'es':'')+'.');toast(res.length+' possible match'+(res.length>1?'es':'')+' found')}
+ else{log('n','Notifier','No match yet. I will alert you when a new report fits.');toast('No match yet. We will keep watching.')}
+};
+
+function render(it,res){
+ var box=$('matches');box.innerHTML='';
+ if(!res.length){box.innerHTML='<div class="empty">No strong match yet. Your report is saved and the Matcher will check every new report.</div>';return}
+ res.forEach(function(r){
+  var c=r.s>=70?'var(--ok)':r.s>=50?'var(--warn)':'var(--mute)';
+  var d=document.createElement('div');d.className='match';
+  d.innerHTML='<div class="score" style="background:conic-gradient('+c+' '+r.s+'%,var(--line) 0)"><span style="background:var(--card);border-radius:50%;width:50px;height:50px;display:grid;place-items:center">'+r.s+'%</span></div>'+
+   '<div><strong>'+esc(r.item.title)+'</strong><div class="meta">'+esc(r.item.loc)+' · '+esc(r.item.desc)+'</div><div class="meta">Why: '+esc(r.why.join(', ')||'weak signals')+'</div></div>'+
+   '<div><button class="ghost">Verify ownership</button></div>';
+  d.querySelector('button').onclick=function(){quiz(d,r,it)};
+  box.appendChild(d);
+ });
+}
+
+function quiz(d,r,it){
+ if(d.querySelector('.quiz'))return;
+ log('v','Verifier','Asked a private question about "'+r.item.title+'". The finder\'s answer stays hidden.');
+ var q=document.createElement('div');q.className='quiz';
+ q.innerHTML='<strong></strong><label>Your answer</label><input><button class="go" style="margin-top:10px">Check answer</button><div class="status" style="margin-top:8px"></div>';
+ q.querySelector('strong').textContent=r.item.q;
+ q.querySelector('button').onclick=function(){
+  var ans=tok(q.querySelector('input').value),key=tok(r.item.a),st=q.querySelector('.status');
+  var hit=key.filter(function(w){return ans.indexOf(w)>=0}).length;
+  if(key.length&&hit/key.length>=0.5){
+   st.className='status ok';st.textContent='Verified. Pickup: show your student ID at the security desk. We told the finder.';
+   r.item.done=true;it.done=true;ST.rec++;stats();list();$('matches').querySelectorAll('button.ghost').forEach(function(b){b.disabled=true});log('v','Verifier','Answer matched. Ownership verified.');log('n','Notifier','Sent pickup details to both people.');toast('Ownership verified');
+  }else{
+   st.className='status bad';st.textContent='That does not match. Try a more specific detail.';
+   log('v','Verifier','Answer did not match. No contact details were shared.');
+  }
+ };
+ d.appendChild(q);q.querySelector('input').focus();
+}
+ST.rec=0;
+function stats(){var t=ST.items.length,d=ST.items.filter(function(x){return x.done}).length;$('sOpen').textContent=t-d;$('sRec').textContent=ST.rec;$('sRate').textContent=t?Math.round(d/t*100)+'%':'0%'}
+function list(){drawMap();$('reps').innerHTML=ST.items.slice().reverse().map(function(x){var c=x.done?'d':x.type==='found'?'f':'',l=x.done?'Recovered':x.type==='found'?'Found':'Lost';return '<div class="rep"><div><strong>'+esc(x.title)+'</strong><div class="meta">'+esc(x.loc)+' · '+esc(x.cat)+'</div></div><span class="pill '+c+'">'+l+'</span></div>'}).join('')}
+var LOC={'Library':[110,80],'Cafeteria':[300,185],'Main gate':[70,215],'Sports ground':[510,185],'Lecture hall B':[300,70]};
+function drawMap(){var s='<rect x="10" y="10" width="580" height="240" rx="16" fill="var(--bg)" stroke="var(--line)"/><path d="M40 130H560M300 20V240" stroke="var(--line)" stroke-width="14"/>';Object.keys(LOC).forEach(function(k){var p=LOC[k],f=0,l=0;ST.items.forEach(function(x){if(x.loc===k&&!x.done){if(x.type==='found')f++;else l++}});s+='<rect x="'+(p[0]-52)+'" y="'+(p[1]-24)+'" width="104" height="48" rx="10" fill="var(--card)" stroke="var(--line)"/><text x="'+p[0]+'" y="'+(p[1]-6)+'" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">'+k+'</text><circle cx="'+(p[0]-16)+'" cy="'+(p[1]+11)+'" r="9" fill="var(--ok)"/><text x="'+(p[0]-16)+'" y="'+(p[1]+15)+'" text-anchor="middle" font-size="11" fill="#fff">'+f+'</text><circle cx="'+(p[0]+16)+'" cy="'+(p[1]+11)+'" r="9" fill="var(--warn)"/><text x="'+(p[0]+16)+'" y="'+(p[1]+15)+'" text-anchor="middle" font-size="11" fill="#fff">'+l+'</text>'});$('map').innerHTML=s}
+$('theme').onclick=function(){var d=document.documentElement,c=d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');d.setAttribute('data-theme',c==='dark'?'light':'dark')};
+$('demo').onclick=function(){setMode('lost');$('title').value='Black wallet';$('cat').value='Wallet';$('loc').value='Library';$('desc').value='Black leather wallet with a blue bus pass';toast('Demo filled. Press Submit lost report.')};
+stats();list();
+log('','Intake','Ready. '+ST.items.length+' found items are already on file.');
+</script>
+</body>
+</html>
